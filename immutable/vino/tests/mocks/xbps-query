@@ -11,27 +11,27 @@ printf 'xbps-query' >>"$MOCK_LOG_FILE"
 printf ' %q' "$@" >>"$MOCK_LOG_FILE"
 printf '\n' >>"$MOCK_LOG_FILE"
 
+if (($# == 1)) && [[ "$1" == "--list-pkgs" ]]; then
+    while IFS='=' read -r name version; do
+        [[ -n "$name" && -n "$version" ]] || continue
+        printf 'ii %s-%s\n' "$name" "$version"
+    done <"$MOCK_STATE_FILE"
+    exit 0
+fi
+
 if (($# < 2)) || [[ "$1" != "-Rs" ]]; then
-    echo "Mock query expects: -Rs SEARCH_TERM..." >&2
+    echo "Mock query expects --list-pkgs or -Rs SEARCH_TERM..." >&2
     exit 2
 fi
 shift
 
-while IFS= read -r entry; do
-    [[ -n "$entry" ]] || continue
-
-    name=${entry%%=*}
-    version=${entry#*=}
-    matches=false
+while IFS='=' read -r name version; do
+    [[ -n "$name" && -n "$version" ]] || continue
 
     for term in "$@"; do
         if [[ "${name,,}" == *"${term,,}"* ]]; then
-            matches=true
+            printf '%s-%s\n' "$name" "$version"
             break
         fi
     done
-
-    if [[ "$matches" == true ]]; then
-        printf '%s-%s\n' "$name" "$version"
-    fi
 done <"$MOCK_STATE_FILE"
