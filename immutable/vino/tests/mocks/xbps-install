@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${MOCK_STATE_FILE:?MOCK_STATE_FILE must be set}"
+: "${MOCK_LOG_FILE:?MOCK_LOG_FILE must be set}"
+
+mkdir -p -- "$(dirname -- "$MOCK_STATE_FILE")"
+touch "$MOCK_STATE_FILE" "$MOCK_LOG_FILE"
+
+printf 'xbps-install' >>"$MOCK_LOG_FILE"
+printf ' %q' "$@" >>"$MOCK_LOG_FILE"
+printf '\n' >>"$MOCK_LOG_FILE"
+
+# The wrapper's update operation invokes: xbps-install -Syu
+if (($# == 1)) && [[ "$1" == "-Syu" ]]; then
+    exit 0
+fi
+
+for package in "$@"; do
+    [[ "$package" == -* ]] && continue
+
+    if [[ "$package" != *=* ]]; then
+        echo "Mock install expects package=version, got: $package" >&2
+        exit 2
+    fi
+
+    name=${package%%=*}
+    version=${package#*=}
+
+    if [[ -z "$name" || -z "$version" ]]; then
+        echo "Invalid package specification: $package" >&2
+        exit 2
+    fi
+
+    tmp_file="${MOCK_STATE_FILE}.tmp"
+    awk -F= -v name="$name" '$1 != name' "$MOCK_STATE_FILE" >"$tmp_file"
+    printf '%s=%s\n' "$name" "$version" >>"$tmp_file"
+    mv -- "$tmp_file" "$MOCK_STATE_FILE"
+done

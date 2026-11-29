@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${MOCK_STATE_FILE:?MOCK_STATE_FILE must be set}"
+: "${MOCK_LOG_FILE:?MOCK_LOG_FILE must be set}"
+
+mkdir -p -- "$(dirname -- "$MOCK_STATE_FILE")"
+touch "$MOCK_STATE_FILE" "$MOCK_LOG_FILE"
+
+printf 'xbps-remove' >>"$MOCK_LOG_FILE"
+printf ' %q' "$@" >>"$MOCK_LOG_FILE"
+printf '\n' >>"$MOCK_LOG_FILE"
+
+for package in "$@"; do
+    [[ "$package" == -* ]] && continue
+
+    tmp_file="${MOCK_STATE_FILE}.tmp"
+    awk -F= -v name="$package" '$1 != name' "$MOCK_STATE_FILE" >"$tmp_file"
+    mv -- "$tmp_file" "$MOCK_STATE_FILE"
+done

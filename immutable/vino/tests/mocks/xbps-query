@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${MOCK_STATE_FILE:?MOCK_STATE_FILE must be set}"
+: "${MOCK_LOG_FILE:?MOCK_LOG_FILE must be set}"
+
+mkdir -p -- "$(dirname -- "$MOCK_STATE_FILE")"
+touch "$MOCK_STATE_FILE" "$MOCK_LOG_FILE"
+
+printf 'xbps-query' >>"$MOCK_LOG_FILE"
+printf ' %q' "$@" >>"$MOCK_LOG_FILE"
+printf '\n' >>"$MOCK_LOG_FILE"
+
+if (($# < 2)) || [[ "$1" != "-Rs" ]]; then
+    echo "Mock query expects: -Rs SEARCH_TERM..." >&2
+    exit 2
+fi
+shift
+
+while IFS= read -r entry; do
+    [[ -n "$entry" ]] || continue
+
+    name=${entry%%=*}
+    version=${entry#*=}
+    matches=false
+
+    for term in "$@"; do
+        if [[ "${name,,}" == *"${term,,}"* ]]; then
+            matches=true
+            break
+        fi
+    done
+
+    if [[ "$matches" == true ]]; then
+        printf '%s-%s\n' "$name" "$version"
+    fi
+done <"$MOCK_STATE_FILE"
