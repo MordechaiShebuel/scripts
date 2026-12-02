@@ -1,0 +1,17 @@
+bitwarden
+ente-auth
+font-awesome
+font-inter
+font-inter-variable
+font-misc-misc
+freefont-ttf
+gruvbox-bibata-cursor-theme
+gruvbox-material-theme
+imagewriter
+magic-wormhole
+nerd-fonts-cascadiacode
+noto-fonts-emoji
+obs
+partitionmanager
+prismlauncher-cracked
+terminus-font
