@@ -154,7 +154,7 @@ hl.bind("CTRL + SHIFT + right", hl.dsp.window.move({ x = 50, y = 0, relative = t
 -- ───────────────────────────────────────────
 -- App Launchers
 -- ───────────────────────────────────────────
-hl.bind(M .. " + Return", hl.dsp.exec_cmd("rio"), { description = "Terminal" })
+hl.bind(M .. " + Return", hl.dsp.exec_cmd("rio || rioterm"), { description = "Terminal" })
 hl.bind(M .. " + E", hl.dsp.exec_cmd("nemo"), { description = "File manager" })
 hl.bind(M .. " + ALT + B", hl.dsp.exec_cmd("zen"), { description = "Browser" })
 hl.bind(M .. " + N", hl.dsp.exec_cmd("Zed"), { description = "Editor" })

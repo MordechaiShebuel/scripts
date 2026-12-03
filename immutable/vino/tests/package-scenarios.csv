@@ -1,0 +1,9 @@
+id,operation,package,initial_packages,expected_packages,checks
+install-basic,install,demo,,demo=1.0,package-state
+upgrade-basic,upgrade,demo,demo=1.0,demo=2.0,version-change
+remove-basic,remove,demo,demo=1.0,,package-removed
+dependency-install,install,app,,app=1.0;libdemo=1.0,dependency-state
+dependency-remove,remove,app,app=1.0;libdemo=1.0,,dependency-policy
+config-change,upgrade,demo,demo=1.0,demo=2.0,config-preservation
+script-side-effect,install,demo,,demo=1.0,side-effect-containment
+system-update,update,,demo=1.0;libdemo=1.0,demo=2.0;libdemo=1.1,version-change

@@ -2,7 +2,7 @@
 # Hyprland on Void?! (Inspired by DHH and Hyprland)
 # HELL YES!
 # Backup current .zshrc
-# VERSION 0.5.5 - Official Beta
+# VERSION 0.6.0 - Official Beta
 # General cleanup after installing it on two other computers
 # Some more cleanup, with settings
 # Changed keybind viewer to use output from LUA load. (JSON)
@@ -20,7 +20,8 @@
 #   Have some of this setup in the install_hyperland_void script, needs menus and propagation
 # 3. Separate out hypr settings, look at Omacom as an example. This way making a change won't override all settings'
 #   Implemented, need to test - This also seems to be working
-#   Some of these are very system specific like Monitor (dealt with)
+#   Some of these are very system specific like Monitor (dealt with)\
+#   Implemented, copied RakuOS overlay, integrated my preferences into that.
 
 # CURRENT BUGS:
 # Resolved: Help screen bug introduced by changing keybind_viewer.

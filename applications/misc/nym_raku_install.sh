@@ -574,7 +574,7 @@ check_system_deps() {
 
 install_app_appimage() {
   log "  ${B_GRN}Installing$RS NymVPN.AppImage"
-  sudo install -Dm755 "$temp_dir/$appimage" "$install_dir/$target_appimage"
+  sudo install -o "$(id -u)" -g "$(id -g)" -Dm755 "$temp_dir/$appimage" "$install_dir/$target_appimage"
 
   log "  ${B_GRN}Installing$RS desktop entry"
   _pushd "$temp_dir"
@@ -588,6 +588,60 @@ install_app_appimage() {
   log "   ${I_YLW}$(tilded "$install_dir/$target_appimage")$RS"
   log "   ${I_YLW}$(tilded "$desktop_dir/nym-vpn.desktop")$RS"
   log "   ${I_YLW}$(tilded "$icons_dir/nym-vpn.svg")$RS"
+
+  LOCALBIN="$HOME/bin" # Need to make sure you have path to this
+  mkdir -p "$LOCALBIN"
+
+  [ -f "$LOCALBIN/nym-vpn" ] && cp "$LOCALBIN/nym-vpn" "$LOCALBIN/nym-vpn-bak"
+
+  log "  ${B_GRN}Create EGL fix for Nym-Vpn-Client{$RS}"
+  tee "$LOCALBIN/nym-vpn" <<'EOF'
+#!/bin/bash
+set -e
+EXTRACT_DIR="$HOME/.cache/nym-vpn-appimage"
+APPIMAGE="$HOME/apps/bin/nym/NymVPN.AppImage"
+ROOT="$EXTRACT_DIR/squashfs-root"
+
+if [ ! -x "$ROOT/AppRun" ]; then
+   rm -rf "$ROOT"
+   mkdir -p "$EXTRACT_DIR"
+   (
+       cd "$EXTRACT_DIR"
+       "$APPIMAGE" --appimage-extract
+   )
+
+   rm -f "$ROOT/usr/lib/libwayland-"*.so*
+   rm -f "$ROOT/usr/lib/libEGL"*.so*
+   rm -f "$ROOT/usr/lib/libGL"*.so*
+fi
+
+exec "$ROOT/AppRun" "$@"
+EOF
+
+  chmod +x "$LOCALBIN/nym-vpn"
+
+  log " ${B_GRN} Creating desktop shortcut for Nym-Vpn App ${RS}"
+  # create desktop entry
+  tee "$HOME/.local/share/applications/nym-vpn.desktop" <<EOF
+[Desktop Entry]
+Categories=Network;
+Comment=Decentralized, mixnet, and zero-knowledge VPN
+Exec=env LOG_FILE=1 RUST_LOG=info,nym_vpn_app=debug "$LOCALBIN/nym-vpn" %U
+Icon=/usr/share/icons/hicolor/scalable/apps/nym-vpn.svg
+Name=NymVPN
+NoDisplay=false
+Path=
+PrefersNonDefaultGPU=false
+StartupNotify=true
+StartupWMClass=nym-vpn-app
+Terminal=false
+TerminalOptions=
+Type=Application
+Version=$app_version
+X-KDE-SubstituteUID=false
+X-KDE-Username=
+EOF
+
 }
 
 install_app_deb() {
@@ -734,20 +788,32 @@ _uninstall_raw() {
   local files=()
   if [ "$_vpnd" == 0 ]; then
     files+=(
-      "/usr/bin/nym-vpnd"
-      "/usr/bin/nym-socks5-proxy"
-      "/usr/lib/systemd/system/nym-vpnd.service"
-      "/etc/nym/nym-vpnd.toml"
+      "$vpnd_inst_dir/nym-vpnd"
+      # "$vpnd_inst_dir/nym-vpnd"
+      "$vpnd_inst_dir/nym-socks5-proxy"
+      "$units_dir/nym-vpnd"
+      # "/etc/nym/nym-vpnd.toml"
+      "$HOME/.cache/nym-vpn-appimage"
+      "$HOME/.local/share/applications/nym-vpn.desktop"
+      "$HOME/bin/nym-vpn"
     )
   fi
   if [ "$_app" == 0 ]; then
     files+=(
-      "/usr/bin/NymVPN.AppImage"
+      "$HOME/apps/nym/NymVPN.AppImage"
       "$desktop_dir/nym-vpn.desktop"
       "$icons_dir/nym-vpn.svg"
     )
   fi
 
+  log "  ${B_GRN}Removing$RS installed files"
+  if sudo sv status nym-vpnd > /dev/null 2>&1; then
+      sudo sv stop nym-vpnd
+  else
+      echo "Service nym-vpnd does not exist or is not running"
+  fi
+
+  # sudo pkill -9 nym-vpn
   log "  ${B_GRN}Removing$RS installed files"
   remove_file_set 'files'
 
