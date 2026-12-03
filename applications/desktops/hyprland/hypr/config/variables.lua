@@ -9,9 +9,9 @@ if not hostname then
     if pipe then pipe:close() end
 end
 
-TERMINAL      = "rio"
+TERMINAL      = "rioterm"
 FILE_MANAGER  = "nemo"
-BROWSER       = "zen"
+BROWSER       = "zen-browser"
 EDITOR        = "zed"
 CALCULATOR    = "gnome-calculator"
 
