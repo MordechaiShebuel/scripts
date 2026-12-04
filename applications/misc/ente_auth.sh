@@ -4,6 +4,8 @@
 VER="4.4.25"
 AppImage="ente-auth-v$VER-x86_64.AppImage"
 AppName="ente-auth"
+icon_file="ente-auth.png"
+icon="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/$icon_file"
 url="https://github.com/ente/ente/releases/download/auth-v$VER/$AppImage"
 
 # ANSI style codes
@@ -42,6 +44,7 @@ _uninstall() {
 install() {
     if ! command -v "$AppName" >/dev/null 2>&1; then
         # install ente-auth
+        log "${B_GRN}Download$RS and install AppImage"
         wget "$url" &&
             mkdir -p "$HOME/apps/$AppName" &&
             mv "$AppImage" "$HOME/apps/$AppName" &&
@@ -50,12 +53,15 @@ install() {
             tee "$HOME/.local/share/applications/$AppName.desktop" <<EOF
 [Desktop Entry]
 Name=$AppName
-Exec="$HOME/bin/$AppName"
+Exec=$HOME/bin/$AppName
 Type=Application
-Icon="$HOME/apps/$AppName/$AppImage"
+Icon=$HOME/apps/$AppName/$icon_file
 Terminal=false
 Categories=Utility;Security;
 EOF
+        wget "$icon" &&
+            mv "$icon_file" "$HOME/apps/$AppName/$icon_file"
+        log "${B_GRN}Download$RS and install Icon"
         log "${BI_MGT}$AppName installed$RS"
     else
         log "$ITL${B_RED}$AppName already installed, run uninstall to remove.$RS"
@@ -69,5 +75,5 @@ if [ "$1" == uninstall ]; then
   log "\n${BI_MGT}DONE$RS"
   exit 0
 else
-  install
+  install && update-desktop-database ~/.local/share/applications
 fi
